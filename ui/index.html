@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fieldwork — five applied simulations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="frame">
+    <header class="masthead">
+      <div class="mast-left">
+        <button class="wordmark" id="go-hub" title="Back to all five tracks [Esc]">
+          <span class="wm-mark" aria-hidden="true"></span>
+          <span>fieldwork</span>
+        </button>
+        <span class="mast-note" id="mast-crumb">index / five tracks</span>
+      </div>
+
+      <nav class="track-nav" id="track-nav" aria-label="Track switcher">
+        <button class="nav-pill" data-track="finance"><span class="n">01</span> Finance</button>
+        <button class="nav-pill" data-track="biomedical"><span class="n">02</span> Biomedical</button>
+        <button class="nav-pill" data-track="heat"><span class="n">03</span> Sustainability</button>
+        <button class="nav-pill" data-track="circadian"><span class="n">04</span> Lifestyle</button>
+        <button class="nav-pill" data-track="quantum"><span class="n">05</span> Quantum</button>
+      </nav>
+
+      <div class="mast-right">
+        <button class="ink-btn" id="audio-btn" aria-pressed="false" title="Toggle synthesized audio cues">
+          audio: off
+        </button>
+        <button class="ink-btn ghost" id="hub-btn">all tracks</button>
+      </div>
+    </header>
+
+    <!-- LANDING HUB VIEW: shows all 5 tracks upfront -->
+    <main class="view active" id="view-hub">
+      <div class="hub-intro">
+        <div class="intro-copy">
+          <h1>Five prototypes, one bench.</h1>
+          <p>
+            Pick a HackOut track below to open its simulator. Everything runs live off NumPy models
+            and canvas physics—drag sliders, click grids, or inject faults directly.
+          </p>
+        </div>
+        <div class="intro-meta mono">
+          <span>[1–5] switch track</span>
+          <span>[Esc] back to index</span>
+        </div>
+      </div>
+
+      <div class="hub-grid">
+        <article class="plate" data-open="finance" style="--accent: #c84b26">
+          <div class="plate-head">
+            <span class="plate-idx mono">01 · FINANCE</span>
+            <span class="plate-tag">burnline</span>
+          </div>
+          <canvas class="plate-preview" id="prev-finance"></canvas>
+          <h2>Cash-Flow Shock &amp; Runway</h2>
+          <p>400-path Monte Carlo stress test for irregular gig/freelance income and surprise bills.</p>
+          <div class="plate-foot">
+            <span class="mono">P10/P50/P90 + live events</span>
+            <span class="open-arrow">open →</span>
+          </div>
+        </article>
+
+        <article class="plate" data-open="biomedical" style="--accent: #b91c48">
+          <div class="plate-head">
+            <span class="plate-idx mono">02 · BIOMEDICAL</span>
+            <span class="plate-tag">vagal</span>
+          </div>
+          <canvas class="plate-preview" id="prev-biomedical"></canvas>
+          <h2>Cardiorespiratory HRV Lab</h2>
+          <p>Resonance-frequency breathing biofeedback with live ECG, tachogram, and Welch FFT spectrum.</p>
+          <div class="plate-foot">
+            <span class="mono">0.10 Hz RSA + RMSSD</span>
+            <span class="open-arrow">open →</span>
+          </div>
+        </article>
+
+        <article class="plate" data-open="heat" style="--accent: #16794b">
+          <div class="plate-head">
+            <span class="plate-idx mono">03 · SUSTAINABILITY</span>
+            <span class="plate-tag">albedo</span>
+          </div>
+          <canvas class="plate-preview" id="prev-heat"></canvas>
+          <h2>Urban Heat-Island Planner</h2>
+          <p>Paint trees, cool roofs, and water corridors on a live 2D thermal PDE with solar shadows.</p>
+          <div class="plate-foot">
+            <span class="mono">30×20 PDE + wind drift</span>
+            <span class="open-arrow">open →</span>
+          </div>
+        </article>
+
+        <article class="plate" data-open="circadian" style="--accent: #b76e00">
+          <div class="plate-head">
+            <span class="plate-idx mono">04 · LIFESTYLE</span>
+            <span class="plate-tag">dayarc</span>
+          </div>
+          <canvas class="plate-preview" id="prev-circadian"></canvas>
+          <h2>Circadian &amp; Caffeine Arc</h2>
+          <p>Two-process sleep model paired with first-order caffeine clearance across a 24-hour dial.</p>
+          <div class="plate-foot">
+            <span class="mono">Process S/C + 5.7h half-life</span>
+            <span class="open-arrow">open →</span>
+          </div>
+        </article>
+
+        <article class="plate plate-wide" data-open="quantum" style="--accent: #1d4ed8">
+          <div class="plate-head">
+            <span class="plate-idx mono">05 · QUANTUM</span>
+            <span class="plate-tag">phasecut</span>
+          </div>
+          <canvas class="plate-preview" id="prev-quantum"></canvas>
+          <h2>Microgrid Blackout Islanding (QAOA)</h2>
+          <p>Exact 2<sup>n</sup> statevector simulator splitting storm-damaged power feeders to protect hospitals and water plants, with live 3D Bloch spheres and classical solver race.</p>
+          <div class="plate-foot">
+            <span class="mono">Ising Hamiltonian · Nelder-Mead · 256 shots</span>
+            <span class="open-arrow">open →</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- 01 FINANCE -->
+    <section class="view" id="view-finance">
+      <div class="ws-head">
+        <div>
+          <span class="ws-kicker mono">01 · FINANCE · BURNLINE</span>
+          <h2>Freelance Cash-Flow &amp; Shock Stress-Tester</h2>
+          <p class="ws-desc">Test how uneven monthly revenue and sudden emergencies affect 12-month solvency across 400 stochastic paths.</p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><label>12-mo survival</label><strong id="fin-surv">--%</strong></div>
+          <div class="stat"><label>median ending</label><strong id="fin-med">$--</strong></div>
+          <div class="stat"><label>p10 downside</label><strong id="fin-p10">$--</strong></div>
+          <div class="stat"><label>safe buffer</label><strong id="fin-buf">$--</strong></div>
+        </div>
+      </div>
+
+      <div class="ws-split">
+        <div class="sheet canvas-sheet">
+          <div class="sheet-bar">
+            <span class="mono">12-MONTH MONTE CARLO FAN (400 PATHS)</span>
+            <div class="inline-actions">
+              <button class="ink-btn small" id="fin-shock">trigger surprise bill</button>
+              <button class="ink-btn small" id="fin-reseed">resimulate</button>
+            </div>
+          </div>
+          <div class="canvas-box tall"><canvas id="fin-canvas"></canvas></div>
+          <div class="event-strip" id="fin-events"></div>
+        </div>
+
+        <aside class="sheet ctrl-sheet">
+          <div class="sheet-bar"><span class="mono">PARAMETERS &amp; LIFE EVENTS</span></div>
+          <div class="ctrl-body">
+            <label class="slider-row"><span>Starting cash</span><b id="v-fin-cash">$2,400</b>
+              <input type="range" id="s-fin-cash" min="500" max="15000" step="100" value="2400">
+            </label>
+            <label class="slider-row"><span>Mean monthly income</span><b id="v-fin-inc">$4,100</b>
+              <input type="range" id="s-fin-inc" min="1800" max="12000" step="100" value="4100">
+            </label>
+            <label class="slider-row"><span>Fixed monthly bills</span><b id="v-fin-bills">$3,550</b>
+              <input type="range" id="s-fin-bills" min="1200" max="9000" step="100" value="3550">
+            </label>
+            <label class="slider-row"><span>Income volatility</span><b id="v-fin-vol">28%</b>
+              <input type="range" id="s-fin-vol" min="5" max="55" step="1" value="28">
+            </label>
+            <label class="slider-row"><span>Monthly shock risk</span><b id="v-fin-prob">18%</b>
+              <input type="range" id="s-fin-prob" min="0" max="40" step="2" value="18">
+            </label>
+            <hr class="rule">
+            <div class="mono sub-hd">ADD SCHEDULED EVENT</div>
+            <div class="btn-grid">
+              <button class="ink-btn small" data-ev="tax">M4: Tax -$1,800</button>
+              <button class="ink-btn small" data-ev="bonus">M6: Retainer +$2,200</button>
+              <button class="ink-btn small" data-ev="car">M8: Repair -$1,300</button>
+              <button class="ink-btn small ghost" id="fin-clear-ev">clear events</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 02 BIOMEDICAL -->
+    <section class="view" id="view-biomedical">
+      <div class="ws-head">
+        <div>
+          <span class="ws-kicker mono">02 · BIOMEDICAL · VAGAL</span>
+          <h2>Cardiorespiratory Resonance &amp; HRV Monitor</h2>
+          <p class="ws-desc">Guide breathing near 6 breaths/min (0.10 Hz) to maximize respiratory sinus arrhythmia and vagal tone.</p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><label>RMSSD</label><strong id="bio-rmssd">-- ms</strong></div>
+          <div class="stat"><label>coherence</label><strong id="bio-coh">--%</strong></div>
+          <div class="stat"><label>LF / HF ratio</label><strong id="bio-lfhf">--</strong></div>
+          <div class="stat"><label>spectral peak</label><strong id="bio-peak">-- Hz</strong></div>
+        </div>
+      </div>
+
+      <div class="ws-split bio-split">
+        <div class="sheet canvas-sheet">
+          <div class="sheet-bar">
+            <span class="mono">LIVE ECG · INSTANTANEOUS HR · RESPIRATION</span>
+            <div class="inline-actions">
+              <button class="ink-btn small" data-bio-preset="calm">resting 6 bpm</button>
+              <button class="ink-btn small" data-bio-preset="stress">acute stress</button>
+              <button class="ink-btn small" id="bio-tap">tap manual beat [B]</button>
+            </div>
+          </div>
+          <div class="canvas-box tall"><canvas id="bio-strip-canvas"></canvas></div>
+        </div>
+
+        <aside class="sheet ctrl-sheet">
+          <div class="sheet-bar"><span class="mono">PACER &amp; WELCH FFT SPECTRUM</span></div>
+          <div class="ctrl-body">
+            <div class="pacer-wrap">
+              <canvas id="bio-pacer-canvas" width="180" height="180"></canvas>
+              <div class="pacer-cue" id="bio-cue">inhale</div>
+            </div>
+            <label class="slider-row"><span>Breathing cadence</span><b id="v-bio-bpm">6.0 bpm</b>
+              <input type="range" id="s-bio-bpm" min="4.5" max="16.0" step="0.5" value="6.0">
+            </label>
+            <label class="slider-row"><span>Sympathetic load</span><b id="v-bio-stress">35%</b>
+              <input type="range" id="s-bio-stress" min="0" max="95" step="5" value="35">
+            </label>
+            <label class="slider-row"><span>Baseline heart rate</span><b id="v-bio-hr">68 bpm</b>
+              <input type="range" id="s-bio-hr" min="52" max="100" step="1" value="68">
+            </label>
+            <div class="mono sub-hd">RR POWER SPECTRAL DENSITY (0.04–0.40 Hz)</div>
+            <div class="fft-box"><canvas id="bio-fft-canvas"></canvas></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 03 SUSTAINABILITY -->
+    <section class="view" id="view-heat">
+      <div class="ws-head">
+        <div>
+          <span class="ws-kicker mono">03 · SUSTAINABILITY · ALBEDO</span>
+          <h2>Urban Microclimate &amp; Shade Intervention Lab</h2>
+          <p class="ws-desc">Paint trees, cool roofs, parks, or water onto city blocks and watch street heat diffusion and shadows react.</p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><label>mean block temp</label><strong id="heat-mean">--°C</strong></div>
+          <div class="stat"><label>peak hotspot</label><strong id="heat-peak">--°C</strong></div>
+          <div class="stat"><label>cooling gained</label><strong id="heat-drop">--°C</strong></div>
+          <div class="stat"><label>AC saved / day</label><strong id="heat-kwh">-- kWh</strong></div>
+        </div>
+      </div>
+
+      <div class="ws-split">
+        <div class="sheet canvas-sheet">
+          <div class="sheet-bar">
+            <span class="mono">CLICK OR DRAG TO PAINT INTERVENTIONS (30×20 GRID)</span>
+            <div class="inline-actions">
+              <button class="ink-btn small" id="heat-compare">compare baseline</button>
+              <button class="ink-btn small" id="heat-corridor">auto green corridor</button>
+              <button class="ink-btn small ghost" id="heat-reset">reset city</button>
+            </div>
+          </div>
+          <div class="canvas-box tall"><canvas id="heat-canvas"></canvas></div>
+          <div class="palette-bar" id="heat-palette">
+            <button class="swatch active" data-cell="2">Tree Canopy</button>
+            <button class="swatch" data-cell="3">Cool Roof</button>
+            <button class="swatch" data-cell="4">Permeable Park</button>
+            <button class="swatch" data-cell="5">Water Mist</button>
+            <button class="swatch" data-cell="1">Building</button>
+            <button class="swatch" data-cell="0">Asphalt</button>
+          </div>
+        </div>
+
+        <aside class="sheet ctrl-sheet">
+          <div class="sheet-bar"><span class="mono">SOLAR &amp; WIND CONDITIONS</span></div>
+          <div class="ctrl-body">
+            <label class="slider-row"><span>Time of day</span><b id="v-heat-hr">14:30</b>
+              <input type="range" id="s-heat-hr" min="6.5" max="20.0" step="0.5" value="14.5">
+            </label>
+            <label class="slider-row"><span>Wind direction</span><b id="v-heat-dir">35°</b>
+              <input type="range" id="s-heat-dir" min="0" max="350" step="10" value="35">
+            </label>
+            <label class="slider-row"><span>Wind speed</span><b id="v-heat-spd">2.4 m/s</b>
+              <input type="range" id="s-heat-spd" min="0.4" max="6.0" step="0.2" value="2.4">
+            </label>
+            <hr class="rule">
+            <div class="mono sub-hd">THERMAL SCALE &amp; HOVER PROBE</div>
+            <div class="heat-legend">
+              <span>26°C cool</span>
+              <div class="heat-ramp"></div>
+              <span>44°C hot</span>
+            </div>
+            <div class="probe-card mono" id="heat-probe">Hover over any street tile to inspect °C and shade factor.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 04 LIFESTYLE -->
+    <section class="view" id="view-circadian">
+      <div class="ws-head">
+        <div>
+          <span class="ws-kicker mono">04 · LIFESTYLE · DAYARC</span>
+          <h2>Circadian Alignment &amp; Caffeine Clearance</h2>
+          <p class="ws-desc">See how wake time, sunlight anchor, and afternoon caffeine shape your alertness wave and bedtime sleep pressure.</p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><label>sleep quality</label><strong id="cir-qual">--%</strong></div>
+          <div class="stat"><label>bedtime caff</label><strong id="cir-caff">-- mg</strong></div>
+          <div class="stat"><label>sleep window</label><strong id="cir-hrs">-- h</strong></div>
+          <div class="stat"><label>peak alertness</label><strong id="cir-peak">--%</strong></div>
+        </div>
+      </div>
+
+      <div class="ws-split">
+        <div class="sheet canvas-sheet">
+          <div class="sheet-bar">
+            <span class="mono">24-HOUR TWO-PROCESS WAVE &amp; CAFFEINE DECAY</span>
+            <div class="inline-actions">
+              <button class="ink-btn small" data-dose="95">add coffee (95mg)</button>
+              <button class="ink-btn small" data-dose="160">add cold brew (160mg)</button>
+              <button class="ink-btn small ghost" id="cir-clear">clear doses</button>
+            </div>
+          </div>
+          <div class="cir-canvases">
+            <canvas id="cir-dial-canvas"></canvas>
+            <canvas id="cir-wave-canvas"></canvas>
+          </div>
+        </div>
+
+        <aside class="sheet ctrl-sheet">
+          <div class="sheet-bar"><span class="mono">SCHEDULE &amp; METABOLISM</span></div>
+          <div class="ctrl-body">
+            <label class="slider-row"><span>Wake time</span><b id="v-cir-wake">07:00</b>
+              <input type="range" id="s-cir-wake" min="4.5" max="11.5" step="0.25" value="7.0">
+            </label>
+            <label class="slider-row"><span>Target bedtime</span><b id="v-cir-bed">23:15</b>
+              <input type="range" id="s-cir-bed" min="20.0" max="26.0" step="0.25" value="23.25">
+            </label>
+            <label class="slider-row"><span>Morning sunlight</span><b id="v-cir-sun">07:30</b>
+              <input type="range" id="s-cir-sun" min="5.5" max="12.0" step="0.25" value="7.5">
+            </label>
+            <label class="slider-row"><span>Caffeine half-life</span><b id="v-cir-half">5.7 h</b>
+              <input type="range" id="s-cir-half" min="3.5" max="8.5" step="0.1" value="5.7">
+            </label>
+            <label class="slider-row"><span>Next dose hour</span><b id="v-cir-dhr">14:30</b>
+              <input type="range" id="s-cir-dhr" min="6.0" max="22.0" step="0.5" value="14.5">
+            </label>
+            <hr class="rule">
+            <div class="mono sub-hd">LOGGED DOSES (CLICK TO REMOVE)</div>
+            <div class="dose-list" id="cir-doses"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 05 QUANTUM -->
+    <section class="view" id="view-quantum">
+      <div class="ws-head">
+        <div>
+          <span class="ws-kicker mono">05 · QUANTUM · PHASECUT</span>
+          <h2>Microgrid Blackout Islanding via QAOA</h2>
+          <p class="ws-desc" id="q-summary">Exact 2<sup>n</sup> statevector optimization keeping hospitals and water plants energized across faulted tie-lines.</p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><label>critical saved</label><strong id="q-crit">--%</strong></div>
+          <div class="stat"><label>stability</label><strong id="q-stab">--</strong></div>
+          <div class="stat"><label>approx ratio r</label><strong id="q-ratio">--</strong></div>
+          <div class="stat"><label>bus A / B MW</label><strong id="q-buses">--</strong></div>
+        </div>
+      </div>
+
+      <div class="q-bar">
+        <div class="q-scen" id="q-scen-strip"></div>
+        <div class="q-acts">
+          <div class="depth-box mono">
+            <span>p</span>
+            <button class="ink-btn small" id="q-pdec">−</button>
+            <strong id="q-pval">2</strong>
+            <button class="ink-btn small" id="q-pinc">+</button>
+          </div>
+          <button class="ink-btn small" id="q-fault">inject fault [F]</button>
+          <button class="ink-btn small solid" id="q-run">run qaoa [Space]</button>
+        </div>
+      </div>
+
+      <div class="q-grid">
+        <div class="sheet canvas-sheet">
+          <div class="sheet-bar">
+            <span class="mono" id="q-mode-tag">DISTRIBUTION TOPOLOGY · COLLAPSED</span>
+            <div class="seg-group" id="q-view-switch">
+              <button class="seg-btn active" data-qview="quantum">quantum</button>
+              <button class="seg-btn" data-qview="greedy">greedy</button>
+              <button class="seg-btn" data-qview="optimal">ground</button>
+            </div>
+          </div>
+          <div class="canvas-box q-map-box">
+            <canvas id="q-map-canvas"></canvas>
+            <div class="q-hud hidden" id="q-hud"></div>
+          </div>
+          <div class="palette-bar" id="q-tools">
+            <button class="swatch active" data-qtool="move">Move</button>
+            <button class="swatch" data-qtool="fault">Sever / Heal Line</button>
+            <button class="swatch" data-qtool="link">Add Tie</button>
+            <button class="swatch" data-qtool="add_load">+ Load</button>
+            <button class="swatch" data-qtool="add_hospital">+ Hospital</button>
+            <button class="swatch" data-qtool="add_gen">+ Solar</button>
+            <button class="swatch" id="q-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="q-bench">
+          <div class="sheet">
+            <div class="sheet-bar">
+              <span class="mono" id="q-params">CIRCUIT WAVEFRONT</span>
+              <div class="inline-actions">
+                <button class="ink-btn small" id="q-replay">replay</button>
+                <input type="range" id="q-scrub" min="0" max="4" value="4" step="1">
+                <span class="mono" id="q-layer-lbl">final</span>
+              </div>
+            </div>
+            <div class="q-circuit-box"><canvas id="q-circuit-canvas"></canvas></div>
+          </div>
+
+          <div class="sheet">
+            <div class="sheet-bar">
+              <span class="mono">3D BLOCH SPHERES (DRAG TO ROTATE)</span>
+              <span class="mono muted" id="q-purity">purity --</span>
+            </div>
+            <div class="q-bloch-grid" id="q-bloch-grid"></div>
+          </div>
+
+          <div class="sheet">
+            <div class="sheet-bar">
+              <span class="mono">INTERFERENCE SPECTRUM (HOVER TO PREVIEW)</span>
+              <button class="ink-btn small" id="q-shots">sample 256 shots</button>
+            </div>
+            <div class="q-spec-wrap">
+              <div class="q-spec-bars" id="q-spec-bars"></div>
+              <canvas id="q-shot-canvas" class="shot-layer"></canvas>
+            </div>
+          </div>
+
+          <div class="sheet">
+            <div class="sheet-bar">
+              <span class="mono">SOLVER RACE VS CLASSICAL</span>
+              <span class="mono muted" id="q-race-lbl">--</span>
+            </div>
+            <div class="q-race-box"><canvas id="q-race-canvas"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="sfx.js"></script>
+  <script src="previews.js"></script>
+  <script src="burnline.js"></script>
+  <script src="vagal.js"></script>
+  <script src="albedo.js"></script>
+  <script src="dayarc.js"></script>
+  <script src="phasecut.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
